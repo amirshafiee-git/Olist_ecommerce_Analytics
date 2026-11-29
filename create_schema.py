@@ -1,14 +1,10 @@
-from config.Database import engine , DATABASE_NAME, database_url
-from models.Base import Base
-from sqlalchemy import create_engine, text
 
-from models.Facts import (
-    FactOrderItems ,
-    FactPayments, 
-    FactReviews, 
-    FactSellerAcquisition)
+from sqlalchemy import URL, create_engine, text, inspect
 
-from models.Dimensions import (
+from Config.Database import engine, DATABASE_NAME, database_url
+from Models.Base import Base
+
+from Models.Dimensions import (
     DimCustomers,
     DimProducts,
     DimSellers,
@@ -16,30 +12,51 @@ from models.Dimensions import (
     DimDate,
     DimLeads
 )
+
+from Models.Facts import (
+    FactOrderItems,
+    FactPayments,
+    FactReviews,
+    FactSellerAcquisition
+)
+
+
 def initialize_database():
 
-    server_url = database_url.set(database=None)
+    server_url = URL.create(
+        drivername=database_url.drivername,
+        username=database_url.username,
+        password=database_url.password,
+        host=database_url.host,
+        port=database_url.port,
+        query=database_url.query
+    )
+
     server_engine = create_engine(server_url)
 
-    with server_engine.connect() as connection:
-        connection.execute(
-            text(
-                f"CREATE DATABASE IF NOT EXISTS `{DATABASE_NAME}` "
-                "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+    try:
+        with server_engine.begin() as connection:
+            connection.execute(
+                text(
+                    f"CREATE DATABASE IF NOT EXISTS `{DATABASE_NAME}` "
+                    "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+                )
             )
-        )
-        connection.commit()
-
-    server_engine.dispose()
+    finally:
+        server_engine.dispose()
 
     Base.metadata.create_all(bind=engine)
 
-    print("Database initialization completed!")
+    inspector = inspect(engine)
+    tables = inspector.get_table_names()
+
+    print(f"Database: {DATABASE_NAME}")
+    print(f"Tables created: {len(tables)}")
+
+    for table in tables:
+        print(f"- {table}")
+
 
 
 if __name__ == "__main__":
     initialize_database()
-
-
-
-
