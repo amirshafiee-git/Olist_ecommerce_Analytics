@@ -1,4 +1,4 @@
-from models.Base import Base
+from Models.Base import Base
 
 from sqlalchemy import (
     BigInteger, Integer, Float, SmallInteger , DECIMAL,

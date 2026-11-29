@@ -1,48 +1,35 @@
-
 from ETL.Extract import extract_all
 
 data = extract_all()
 
-products = data["products"]
-categories = data["category_translation"]
+mqls = data["marketing_leads"]
+deals = data["closed_deals"]
+print("Has Company Values:")
+print(deals["has_company"].value_counts(dropna=False))
 
-print("Products")
-print("Total Rows:", len(products))
-print("Unique Product IDs:", products["product_id"].nunique())
-print("Duplicate Product IDs:", products["product_id"].duplicated().sum())
+print("\nHas GTIN Values:")
+print(deals["has_gtin"].value_counts(dropna=False))
 
-print("\nNull Values:")
-print(products.isnull().sum())
+print("\nAverage Stock Values:")
+print(deals["average_stock"].value_counts(dropna=False))
 
-print("\nData Types:")
-print(products.dtypes)
+print("\nBusiness Type Values:")
+print(deals["business_type"].value_counts(dropna=False))
 
-print("\nCategory Analysis")
-print("Unique Product Categories:", products["product_category_name"].nunique())
-print("Unique Translation Categories:", categories["product_category_name"].nunique())
+print("\nDeclared Product Catalog Size:")
+print(deals["declared_product_catalog_size"].describe())
 
-print("\nDuplicate Translation Categories:")
-print(categories["product_category_name"].duplicated().sum())
+print("\nMonthly Revenue:")
+print(deals["declared_monthly_revenue"].describe())
 
-print("\nMissing English Translations:")
-missing_categories = set(
-    products["product_category_name"].dropna()
-) - set(
-    categories["product_category_name"].dropna()
+merged = mqls.merge(
+    deals,
+    on="mql_id",
+    how="left",
+    validate="one_to_one",
+    indicator=True
 )
 
-print(len(missing_categories))
-print(missing_categories)
-
-print("\nNumeric Columns")
-numeric_columns = [
-    "product_name_lenght",
-    "product_description_lenght",
-    "product_photos_qty",
-    "product_weight_g",
-    "product_length_cm",
-    "product_height_cm",
-    "product_width_cm"
-]
-
-print(products[numeric_columns].describe())
+print("\nJoin Results:")
+print(merged["_merge"].value_counts())
+print("Final Rows:", len(merged))

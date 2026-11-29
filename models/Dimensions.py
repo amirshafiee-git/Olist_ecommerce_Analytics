@@ -1,10 +1,10 @@
-from models.Base import Base
+from Models.Base import Base
 
 from sqlalchemy import (
     BigInteger, Integer, Float, SmallInteger , DECIMAL,
     String, Text, CHAR,
     Boolean,
-    Date, DateTime
+    Date, UniqueConstraint
 )
 
 from sqlalchemy.orm import Mapped , mapped_column
@@ -22,6 +22,17 @@ class DimCustomers(Base):
         CHAR(32) , nullable= False , unique= True
     )
     
+    customer_zip_code_prefix: Mapped[str | None] = mapped_column(
+        CHAR(5), nullable=True
+    )
+
+    customer_city: Mapped[str | None] = mapped_column(
+        String(100), nullable=True
+    )
+
+    customer_state: Mapped[str | None] = mapped_column(
+        CHAR(2), nullable=True
+    )
 class DimProducts(Base):
     __tablename__ = "dim_products"
 
@@ -78,14 +89,23 @@ class DimSellers(Base) :
 
 
 class DimGeography(Base):
-    __tablename__ = 'dim_geography'
+    __tablename__ = "dim_geography"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "zip_code_prefix",
+            "city",
+            "state",
+            name="uq_geography_location"
+        ),
+    )
 
     geography_key: Mapped[int] = mapped_column(
         BigInteger, primary_key=True, autoincrement=True
     )
 
     zip_code_prefix: Mapped[str] = mapped_column(
-        String(10), nullable=False
+        CHAR(5), nullable=False
     )
 
     city: Mapped[str | None] = mapped_column(
@@ -99,8 +119,8 @@ class DimGeography(Base):
     latitude: Mapped[float | None] = mapped_column(Float)
 
     longitude: Mapped[float | None] = mapped_column(Float)
-
-
+    
+    
 class DimDate(Base) :
     __tablename__ = "dim_date"
 
