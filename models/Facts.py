@@ -13,6 +13,71 @@ from datetime import date
 from decimal import Decimal
 
 
+class FactOrders(Base):
+    __tablename__ = "fact_orders"
+
+    __table_args__ = (
+        UniqueConstraint("order_id", name="uq_fact_orders_order_id"),
+    )
+
+    order_key: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=True
+    )
+
+    order_id: Mapped[str] = mapped_column(
+        String(32), nullable=False
+    )
+
+    customer_id: Mapped[str] = mapped_column(
+        String(32), nullable=False
+    )
+
+    customer_key: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("dim_customers.customer_key"),
+        nullable=False
+    )
+
+    customer_geography_key: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("dim_geography.geography_key"),
+        nullable=True
+    )
+
+    purchase_date_key: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("dim_date.date_key"),
+        nullable=False
+    )
+
+    approved_date_key: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("dim_date.date_key"),
+        nullable=True
+    )
+
+    carrier_date_key: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("dim_date.date_key"),
+        nullable=True
+    )
+
+    delivered_date_key: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("dim_date.date_key"),
+        nullable=True
+    )
+
+    estimated_delivery_date_key: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("dim_date.date_key"),
+        nullable=True
+    )
+
+    order_status: Mapped[str] = mapped_column(String(30), nullable=False)
+
+
+
 class FactOrderItems(Base):
     __tablename__ = "fact_order_items"
 
@@ -36,10 +101,6 @@ class FactOrderItems(Base):
         SmallInteger, nullable=False
     )
 
-    customer_key: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("dim_customers.customer_key"), nullable=False
-    )
-
     product_key: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("dim_products.product_key"), nullable=False
     )
@@ -48,36 +109,8 @@ class FactOrderItems(Base):
         BigInteger, ForeignKey("dim_sellers.seller_key"), nullable=False
     )
 
-    geography_key: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("dim_geography.geography_key"), nullable=True
-    )
-
-    purchase_date_key: Mapped[int] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=False
-    )
-
-    approved_date_key: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=True
-    )
-
-    carrier_date_key: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=True
-    )
-
-    delivered_date_key: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=True
-    )
-
-    estimated_delivery_date_key: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=True
-    )
-
     shipping_limit_date_key: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("dim_date.date_key"), nullable=True
-    )
-
-    order_status: Mapped[str] = mapped_column(
-        String(30), nullable=False
     )
 
     price: Mapped[Decimal] = mapped_column(

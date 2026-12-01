@@ -14,6 +14,7 @@ from Models.Dimensions import (
 )
 
 from Models.Facts import (
+    FactOrders,
     FactOrderItems,
     FactPayments,
     FactReviews,

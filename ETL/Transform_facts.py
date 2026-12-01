@@ -5,50 +5,25 @@ from decimal import Decimal
 
 def transform_fact_order_items(data, dimensions):
 
-    order_items = data["order_items"].copy()
-    orders = data["orders"][
-        [
-            "order_id",
-            "customer_id",
-            "order_status",
-            "order_purchase_timestamp",
-            "order_approved_at",
-            "order_delivered_carrier_date",
-            "order_delivered_customer_date",
-            "order_estimated_delivery_date"
-        ]].copy()
-
-    customers = data["customers"][["customer_id", "customer_unique_id"]].copy()
-
-    df = order_items.merge(orders, on="order_id", how="left", validate="many_to_one")
-
-    df = df.merge(customers, on="customer_id", how="left", validate="many_to_one")
-
-    df = df.merge(dimensions["customers"], on="customer_unique_id", how="left", validate="many_to_one")
+    df = data["order_items"].copy()
 
     df = df.merge(dimensions["products"], on="product_id", how="left", validate="many_to_one")
 
     df = df.merge(dimensions["sellers"], on="seller_id", how="left", validate="many_to_one")
 
-    df = df.merge(dimensions["geography"],
-        on=[
-            "seller_zip_code_prefix","seller_city","seller_state"],
-        how="left", validate="many_to_one")
+    # df = df.merge(dimensions["geography"],
+    #     on=[
+    #         "seller_zip_code_prefix","seller_city","seller_state"],
+    #     how="left", validate="many_to_one")
 
     date_mapping = dimensions["dates"].set_index("full_date")["date_key"]
 
     date_columns = {
-        "purchase_date_key": "order_purchase_timestamp",
-        "approved_date_key": "order_approved_at",
-        "carrier_date_key": "order_delivered_carrier_date",
-        "delivered_date_key": "order_delivered_customer_date",
-        "estimated_delivery_date_key": "order_estimated_delivery_date",
         "shipping_limit_date_key": "shipping_limit_date"
     }
 
     for key_column, source_column in date_columns.items():
         dates = pd.to_datetime(df[source_column],errors="coerce").dt.normalize()
-
         df[key_column] = dates.map(date_mapping).astype("Int64")
 
     df["price"] = df["price"].map(
@@ -61,24 +36,121 @@ def transform_fact_order_items(data, dimensions):
         [
             "order_id",
             "order_item_id",
-            "customer_key",
             "product_key",
             "seller_key",
+            "shipping_limit_date_key",
+            "price",
+            "freight_value"]].copy()
+
+    if len(result) != len(data['order_items']):
+        raise ValueError("Fact row count does not match source order items.")
+    if result.duplicated(["order_id", "order_item_id"]).any():
+        raise ValueError("Duplicate order item records found.")
+    return result
+
+
+
+def transform_fact_orders(data, dimensions):
+
+    orders = data["orders"].copy()
+    customers = data["customers"][
+        [
+            "customer_id",
+            "customer_unique_id",
+            "customer_zip_code_prefix",
+            "customer_city",
+            "customer_state"
+        ]
+    ].copy()
+
+    df = orders.merge(
+        customers,
+        on="customer_id",
+        how="left",
+        validate="many_to_one"
+    )
+
+    df = df.merge(
+        dimensions["customers"],
+        on="customer_unique_id",
+        how="left",
+        validate="many_to_one"
+    )
+    df["customer_zip_code_prefix"] = (
+    df["customer_zip_code_prefix"]
+    .astype("string")
+    .str.zfill(5)
+    )
+
+    dimensions["geography"]["zip_code_prefix"] = (
+        dimensions["geography"]["zip_code_prefix"]
+        .astype("string")
+        .str.zfill(5)
+    )
+    df = df.merge(
+        dimensions["geography"],
+        left_on=[
+            "customer_zip_code_prefix",
+            "customer_city",
+            "customer_state"
+        ],
+        right_on=[
+            "zip_code_prefix",
+            "city",
+            "state"
+        ],
+        how="left",
+        validate="many_to_one"
+    )
+
+    date_mapping = dimensions["dates"].set_index("full_date")["date_key"]
+
+    date_columns = {
+        "purchase_date_key": "order_purchase_timestamp",
+        "approved_date_key": "order_approved_at",
+        "carrier_date_key": "order_delivered_carrier_date",
+        "delivered_date_key": "order_delivered_customer_date",
+        "estimated_delivery_date_key": "order_estimated_delivery_date"
+    }
+
+    for key_column, source_column in date_columns.items():
+        dates = pd.to_datetime(
+            df[source_column],
+            errors="coerce"
+        ).dt.normalize()
+
+        df[key_column] = dates.map(date_mapping).astype("Int64")
+
+    result = df[
+        [
+            "order_id",
+            "customer_id",
+            "customer_key",
             "geography_key",
             "purchase_date_key",
             "approved_date_key",
             "carrier_date_key",
             "delivered_date_key",
             "estimated_delivery_date_key",
-            "shipping_limit_date_key",
-            "order_status",
-            "price",
-            "freight_value"]].copy()
+            "order_status"
+        ]
+    ].copy()
 
-    if len(result) != len(order_items):
-        raise ValueError("Fact row count does not match source order items.")
+    result = result.rename(
+        columns={"geography_key": "customer_geography_key"}
+    )
+
+    if len(result) != len(orders):
+        raise ValueError("Fact row count does not match source orders.")
+
+    if result["order_id"].duplicated().any():
+        raise ValueError("Duplicate order records found.")
+
+    if result[["customer_key", "purchase_date_key"]].isna().any().any():
+        raise ValueError("Missing required dimension keys found.")
 
     return result
+
 
 
 

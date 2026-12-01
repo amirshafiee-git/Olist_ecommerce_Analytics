@@ -7,12 +7,14 @@ from Config.Database import engine
 from ETL.Extract import extract_all
 
 from ETL.Transform_facts import (
+    transform_fact_orders,
     transform_fact_order_items,
     transform_fact_payments,
     transform_fact_reviews,
     transform_fact_seller_acquisition)
 
 from Models.Facts import (
+    FactOrders,
     FactOrderItems,
     FactPayments,
     FactReviews,
@@ -44,10 +46,7 @@ def load_dimension_lookups():
 
         geography = pd.read_sql_query(
             text("""
-                SELECT geography_key,
-                       zip_code_prefix AS seller_zip_code_prefix,
-                       city AS seller_city,
-                       state AS seller_state
+                SELECT geography_key, zip_code_prefix, city, state
                 FROM dim_geography
             """),
             connection
@@ -113,6 +112,14 @@ def load_dataframe(df, model, refresh=False, batch_size=1000):
     print(f"Loaded {len(records)} rows into {table.name}")
 
 
+def load_fact_orders(data, dimensions):
+
+    df = transform_fact_orders(data, dimensions)
+
+    load_dataframe(df, FactOrders)
+
+
+
 def load_fact_order_items(data, dimensions):
 
     df = transform_fact_order_items(data, dimensions)
@@ -147,12 +154,14 @@ def load_all_facts():
 
     dimensions = load_dimension_lookups()
 
+    load_fact_orders(data, dimensions)
     load_fact_order_items(data, dimensions)
     load_fact_payments(data, dimensions)
     load_fact_reviews(data, dimensions)
     load_fact_seller_acquisition(data, dimensions)
 
     print("All facts loaded successfully.")
+
 
 
 if __name__ == "__main__":
