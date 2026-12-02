@@ -1,58 +1,45 @@
-from decimal import Decimal
 import pandas as pd
+from decimal import Decimal
 
 
-def transform_dim_date(data):
-    date_columns = [
-        data["orders"]["order_purchase_timestamp"],
-        data["orders"]["order_approved_at"],
-        data["orders"]["order_delivered_carrier_date"],
-        data["orders"]["order_delivered_customer_date"],
-        data["orders"]["order_estimated_delivery_date"],
-        data["order_items"]["shipping_limit_date"],
-        data["reviews"]["review_creation_date"],
-        data["reviews"]["review_answer_timestamp"],
-        data["marketing_leads"]["first_contact_date"],
-        data["closed_deals"]["won_date"]
-    ]
-
-    all_dates = pd.concat(
-        [pd.to_datetime(column, errors="coerce") for column in date_columns],
-        ignore_index=True
+def normalize_zip_code(series):
+    return (
+        series
+        .astype("string")
+        .str.strip()
+        .str.zfill(5)
     )
 
-    all_dates = all_dates.dropna().dt.normalize()
 
-    date_range = pd.date_range(
-        start=all_dates.min(),
-        end=all_dates.max(),
-        freq="D"
+def normalize_city(series):
+    return (
+        series
+        .astype("string")
+        .str.strip()
+        .str.replace(r"\s+", " ", regex=True)
+        .str.lower()
     )
 
-    df = pd.DataFrame({
-        "full_date": date_range
-    })
 
-    df["date_key"] = df["full_date"].dt.strftime("%Y%m%d").astype("int32")
-    df["day"] = df["full_date"].dt.day
-    df["month"] = df["full_date"].dt.month
-    df["quarter"] = df["full_date"].dt.quarter
-    df["year"] = df["full_date"].dt.year
-    df["day_of_week"] = df["full_date"].dt.dayofweek
-    df["month_name"] = df["full_date"].dt.month_name()
-    df["is_weekend"] = df["day_of_week"] >= 5
-
-    return df
+def normalize_state(series):
+    return (
+        series
+        .astype("string")
+        .str.strip()
+        .str.upper()
+    )
 
 
-
-
-def transform_dim_customers(data):
+def transform_customers(data):
     customers = data["customers"].copy()
 
     customers["customer_unique_id"] = (customers["customer_unique_id"].astype("string").str.strip())
 
-    customers["customer_zip_code_prefix"] = (customers["customer_zip_code_prefix"].astype("string").str.strip())
+    customers["customer_zip_code_prefix"] = normalize_zip_code(customers["customer_zip_code_prefix"])
+
+    customers["customer_city"] = normalize_city(customers["customer_city"])
+
+    customers["customer_state"] = normalize_state(customers["customer_state"])
 
     if customers["customer_unique_id"].isna().any():
         raise ValueError("customer_unique_id contains null values.")
@@ -84,7 +71,7 @@ def transform_dim_customers(data):
         na_position="last"
     )
 
-    dim_customers = (
+    result_customers = (
         grouped_customers
         .drop_duplicates(
             subset=["customer_unique_id"],
@@ -101,11 +88,11 @@ def transform_dim_customers(data):
         .reset_index(drop=True)
     )
 
-    return dim_customers
+    return result_customers
 
 
 
-def transform_dim_products(data):
+def transform_products(data):
     products = data["products"].copy()
     categories = data["category_translation"].copy()
 
@@ -157,59 +144,20 @@ def transform_dim_products(data):
     return products.reset_index(drop=True)
 
 
-
-def transform_dim_sellers(data):
-    sellers = data["sellers"].copy()
-
-    sellers["seller_id"] = (sellers["seller_id"].astype("string").str.strip())
-
-    sellers["seller_zip_code_prefix"] = (
-        sellers["seller_zip_code_prefix"].astype("string").str.strip().str.zfill(5))
-
-    sellers["seller_city"] = (
-        sellers["seller_city"].astype("string").str.strip())
-
-    sellers["seller_state"] = (
-        sellers["seller_state"].astype("string").str.strip().str.upper())
-
-    if sellers["seller_id"].isna().any():
-        raise ValueError("seller_id contains null values.")
-
-    if sellers["seller_id"].duplicated().any():
-        raise ValueError("Duplicate seller_id values found.")
-
-    if not sellers["seller_zip_code_prefix"].str.fullmatch(r"\d{5}").all():
-        raise ValueError("Invalid seller ZIP Code found.")
-
-    sellers = sellers[
-        [
-            "seller_id",
-            "seller_zip_code_prefix",
-            "seller_city",
-            "seller_state"
-        ]
-    ]
-
-    return sellers.reset_index(drop=True)
-
-
-def transform_dim_geography(data):
+def transform_geographies(data):
     geolocation = data["geolocation"].copy()
 
-    geolocation["zip_code_prefix"] = (
-        geolocation["geolocation_zip_code_prefix"].astype("string").str.strip().str.zfill(5))
-
-    geolocation["city"] = (
-        geolocation["geolocation_city"]
-        .astype("string")
-        .str.strip()
+    geolocation["zip_code_prefix"] = normalize_zip_code(
+        geolocation["geolocation_zip_code_prefix"]
     )
 
-    geolocation["state"] = (
+    geolocation["city"] = (
+        normalize_city(geolocation["geolocation_city"])
+        .fillna("")
+    )
+
+    geolocation["state"] = normalize_state(
         geolocation["geolocation_state"]
-        .astype("string")
-        .str.strip()
-        .str.upper()
     )
 
     geolocation["latitude"] = pd.to_numeric(
@@ -234,7 +182,40 @@ def transform_dim_geography(data):
         )
     )
 
-    geography = geography[
+    customers = data["customers"].copy()
+
+    customer_addresses = pd.DataFrame({
+        "zip_code_prefix": normalize_zip_code(customers["customer_zip_code_prefix"]),
+        "city": normalize_city(customers["customer_city"]).fillna(""),
+        "state": normalize_state(customers["customer_state"]),
+        "latitude": pd.NA,
+        "longitude": pd.NA
+    })
+
+    sellers = data["sellers"].copy()
+
+    seller_addresses = pd.DataFrame({
+        "zip_code_prefix": normalize_zip_code(sellers["seller_zip_code_prefix"]),
+        "city": normalize_city(sellers["seller_city"]).fillna(""),
+        "state": normalize_state(sellers["seller_state"]),
+        "latitude": pd.NA,
+        "longitude": pd.NA
+    })
+
+    addresses = pd.concat(
+        [geography, customer_addresses, seller_addresses],
+        ignore_index=True
+    )
+
+    addresses = addresses.drop_duplicates(
+        subset=["zip_code_prefix", "city", "state"],
+        keep="first"
+    )
+
+    addresses["latitude"] = pd.to_numeric(addresses["latitude"], errors="coerce")
+    addresses["longitude"] = pd.to_numeric(addresses["longitude"], errors="coerce")
+
+    addresses = addresses[
         [
             "zip_code_prefix",
             "city",
@@ -244,15 +225,64 @@ def transform_dim_geography(data):
         ]
     ]
 
-    if geography.duplicated(subset=["zip_code_prefix", "city", "state"]).any():
+    if addresses.duplicated(subset=["zip_code_prefix", "city", "state"]).any():
         raise ValueError("Duplicate geography combinations found.")
 
-    if not geography["zip_code_prefix"].str.fullmatch(r"\d{5}").all():
+    if not addresses["zip_code_prefix"].str.fullmatch(r"\d{5}").all():
         raise ValueError("Invalid ZIP Code found.")
 
-    return geography.reset_index(drop=True)
+    return addresses.reset_index(drop=True)
 
-def transform_dim_leads(data):
+
+def transform_sellers(data, geographies):
+    sellers = data["sellers"].copy()
+
+    sellers["seller_id"] = (sellers["seller_id"].astype("string").str.strip())
+
+    sellers["seller_zip_code_prefix"] = normalize_zip_code(
+        sellers["seller_zip_code_prefix"]
+    )
+
+    sellers["seller_city"] = normalize_city(sellers["seller_city"]).fillna("")
+
+    sellers["seller_state"] = normalize_state(sellers["seller_state"])
+
+    if sellers["seller_id"].isna().any():
+        raise ValueError("seller_id contains null values.")
+
+    if sellers["seller_id"].duplicated().any():
+        raise ValueError("Duplicate seller_id values found.")
+
+    if not sellers["seller_zip_code_prefix"].str.fullmatch(r"\d{5}").all():
+        raise ValueError("Invalid seller ZIP Code found.")
+
+    sellers = sellers.merge(
+        geographies,
+        left_on=[
+            "seller_zip_code_prefix",
+            "seller_city",
+            "seller_state"
+        ],
+        right_on=[
+            "zip_code_prefix",
+            "city",
+            "state"
+        ],
+        how="left",
+        validate="many_to_one"
+    )
+
+    sellers = sellers[
+        [
+            "seller_id",
+            "geography_key"
+        ]
+    ]
+
+    return sellers.reset_index(drop=True)
+
+
+def transform_leads(data):
     mqls = data["marketing_leads"].copy()
     deals = data["closed_deals"].copy()
 

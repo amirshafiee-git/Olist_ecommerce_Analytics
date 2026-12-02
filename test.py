@@ -1,14 +1,13 @@
+from pathlib import Path
 import pandas as pd
-from ETL.Extract import extract_all
 
-data = extract_all()
+data_path = Path("Data/Raw")
 
-# mqls = data["marketing_leads"]
-# deals = data["closed_deals"]
+for file in data_path.glob("*.csv"):
+    df = pd.read_csv(file)
 
-geo = data['geolocation']
-geo = pd.DataFrame(geo)
-
-s = geo.groupby(by= ['geolocation_zip_code_prefix' ,'geolocation_city' ,  'geolocation_state']).size()
-print(s)
-
+    print(f"\n{'=' * 60}")
+    print(f"File: {file.name}")
+    print(f"Rows: {df.shape[0]:,}")
+    print(f"Columns: {df.shape[1]}")
+    print(df.columns.tolist())

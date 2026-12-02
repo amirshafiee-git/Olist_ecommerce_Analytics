@@ -1,66 +1,30 @@
 
 import pandas as pd
 
-from sqlalchemy import Table
+from sqlalchemy import text
 from sqlalchemy.dialects.mysql import insert
 
 from Config.Database import engine
 from Models.Dimensions import (
-    DimCustomers,
-    DimProducts,
-    DimSellers,
-    DimGeography,
-    DimDate,
-    DimLeads
+    Customer,
+    Product,
+    Seller,
+    Geography,
+    Lead
 )
 
 from ETL.Extract import extract_all
 from ETL.Transform_dimensions import (
-    transform_dim_customers,
-    transform_dim_products,
-    transform_dim_sellers,
-    transform_dim_geography,
-    transform_dim_date,
-    transform_dim_leads
+    transform_customers,
+    transform_products,
+    transform_geographies,
+    transform_sellers,
+    transform_leads
 )
 
 
-DIMENSIONS = [
-    (
-        "dim_customers",
-        DimCustomers,
-        transform_dim_customers
-    ),
-    (
-        "dim_products",
-        DimProducts,
-        transform_dim_products
-    ),
-    (
-        "dim_sellers",
-        DimSellers,
-        transform_dim_sellers
-    ),
-    (
-        "dim_geography",
-        DimGeography,
-        transform_dim_geography
-    ),
-    (
-        "dim_date",
-        DimDate,
-        transform_dim_date
-    ),
-    (
-        "dim_leads",
-        DimLeads,
-        transform_dim_leads
-    )
-]
-
-
-def load_dimension(data, table_name, model, transform_function):
-    df = transform_function(data)
+def load_dimension(data, table_name, model, transform_function, *transform_args):
+    df = transform_function(data, *transform_args)
 
     table = model.__table__
 
@@ -88,16 +52,59 @@ def load_dimension(data, table_name, model, transform_function):
     print(f"Loaded {len(df)} rows into {table_name}")
 
 
+def load_geography_lookup():
+    with engine.connect() as connection:
+        geography = pd.read_sql_query(
+            text("""
+                SELECT geography_key, zip_code_prefix, city, state
+                FROM geographies
+            """),
+            connection
+        )
+
+    return geography
+
+
 def load_all_dimensions():
     data = extract_all()
 
-    for table_name, model, transform_function in DIMENSIONS:
-        load_dimension(
-            data,
-            table_name,
-            model,
-            transform_function
-        )
+    load_dimension(
+        data,
+        "customers",
+        Customer,
+        transform_customers
+    )
+
+    load_dimension(
+        data,
+        "products",
+        Product,
+        transform_products
+    )
+
+    load_dimension(
+        data,
+        "leads",
+        Lead,
+        transform_leads
+    )
+
+    load_dimension(
+        data,
+        "geographies",
+        Geography,
+        transform_geographies
+    )
+
+    geographies = load_geography_lookup()
+
+    load_dimension(
+        data,
+        "sellers",
+        Seller,
+        transform_sellers,
+        geographies
+    )
 
     print("All dimensions loaded successfully.")
 

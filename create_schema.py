@@ -5,20 +5,19 @@ from Config.Database import engine, DATABASE_NAME, database_url
 from Models.Base import Base
 
 from Models.Dimensions import (
-    DimCustomers,
-    DimProducts,
-    DimSellers,
-    DimGeography,
-    DimDate,
-    DimLeads
+    Customer,
+    Product,
+    Seller,
+    Geography,
+    Lead
 )
 
 from Models.Facts import (
-    FactOrders,
-    FactOrderItems,
-    FactPayments,
-    FactReviews,
-    FactSellerAcquisition
+    Order,
+    OrderItem,
+    Payment,
+    Review,
+    SellerAcquisition
 )
 
 

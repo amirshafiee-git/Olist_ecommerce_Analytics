@@ -1,23 +1,27 @@
 from Models.Base import Base
 
 from sqlalchemy import (
-    BigInteger, Integer, Float, SmallInteger , DECIMAL,
+    BigInteger, Integer, SmallInteger , DECIMAL,
     String, Text, CHAR,
     Boolean,
-    Date, DateTime,
-    UniqueConstraint , ForeignKey
+    DateTime,
+    UniqueConstraint , ForeignKey , ForeignKeyConstraint
 )
 
 from sqlalchemy.orm import Mapped , mapped_column
-from datetime import date
+from datetime import datetime
 from decimal import Decimal
 
 
-class FactOrders(Base):
-    __tablename__ = "fact_orders"
+class Order(Base):
+    __tablename__ = "orders"
 
     __table_args__ = (
-        UniqueConstraint("order_id", name="uq_fact_orders_order_id"),
+        UniqueConstraint(
+            "order_id",
+            "customer_key",
+            name="uq_orders_order_customer"
+        ),
     )
 
     order_key: Mapped[int] = mapped_column(
@@ -25,61 +29,51 @@ class FactOrders(Base):
     )
 
     order_id: Mapped[str] = mapped_column(
-        String(32), nullable=False
+        CHAR(32), nullable=False, unique=True
     )
 
     customer_id: Mapped[str] = mapped_column(
-        String(32), nullable=False
+        CHAR(32), nullable=False
     )
 
     customer_key: Mapped[int] = mapped_column(
         BigInteger,
-        ForeignKey("dim_customers.customer_key"),
+        ForeignKey("customers.customer_key"),
         nullable=False
     )
 
     customer_geography_key: Mapped[int | None] = mapped_column(
         BigInteger,
-        ForeignKey("dim_geography.geography_key"),
+        ForeignKey("geographies.geography_key"),
         nullable=True
     )
 
-    purchase_date_key: Mapped[int] = mapped_column(
-        Integer,
-        ForeignKey("dim_date.date_key"),
-        nullable=False
+    purchase_date: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False
     )
 
-    approved_date_key: Mapped[int | None] = mapped_column(
-        Integer,
-        ForeignKey("dim_date.date_key"),
-        nullable=True
+    approved_date: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
     )
 
-    carrier_date_key: Mapped[int | None] = mapped_column(
-        Integer,
-        ForeignKey("dim_date.date_key"),
-        nullable=True
+    carrier_date: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
     )
 
-    delivered_date_key: Mapped[int | None] = mapped_column(
-        Integer,
-        ForeignKey("dim_date.date_key"),
-        nullable=True
+    delivered_date: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
     )
 
-    estimated_delivery_date_key: Mapped[int | None] = mapped_column(
-        Integer,
-        ForeignKey("dim_date.date_key"),
-        nullable=True
+    estimated_delivery_date: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
     )
 
     order_status: Mapped[str] = mapped_column(String(30), nullable=False)
 
 
 
-class FactOrderItems(Base):
-    __tablename__ = "fact_order_items"
+class OrderItem(Base):
+    __tablename__ = "order_items"
 
     __table_args__ = (
         UniqueConstraint(
@@ -94,7 +88,9 @@ class FactOrderItems(Base):
     )
 
     order_id: Mapped[str] = mapped_column(
-        CHAR(32), nullable=False
+        CHAR(32),
+        ForeignKey("orders.order_id"),
+        nullable=False
     )
 
     order_item_id: Mapped[int] = mapped_column(
@@ -102,15 +98,15 @@ class FactOrderItems(Base):
     )
 
     product_key: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("dim_products.product_key"), nullable=False
+        BigInteger, ForeignKey("products.product_key"), nullable=False
     )
 
     seller_key: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("dim_sellers.seller_key"), nullable=False
+        BigInteger, ForeignKey("sellers.seller_key"), nullable=False
     )
 
-    shipping_limit_date_key: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=True
+    shipping_limit_date: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
     )
 
     price: Mapped[Decimal] = mapped_column(
@@ -124,14 +120,19 @@ class FactOrderItems(Base):
 
 
 
-class FactPayments(Base):
-    __tablename__ = "fact_payments"
+class Payment(Base):
+    __tablename__ = "payments"
 
     __table_args__ = (
         UniqueConstraint(
             "order_id",
             "payment_sequential",
             name="uq_order_payment"
+        ),
+        ForeignKeyConstraint(
+            ["order_id", "customer_key"],
+            ["orders.order_id", "orders.customer_key"],
+            name="fk_payments_order_customer"
         ),
     )
 
@@ -140,7 +141,9 @@ class FactPayments(Base):
     )
 
     order_id: Mapped[str] = mapped_column(
-        CHAR(32), nullable=False
+        CHAR(32),
+        ForeignKey("orders.order_id"),
+        nullable=False
     )
 
     payment_sequential: Mapped[int] = mapped_column(
@@ -148,11 +151,7 @@ class FactPayments(Base):
     )
 
     customer_key: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("dim_customers.customer_key"), nullable=False
-    )
-
-    purchase_date_key: Mapped[int] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=False
+        BigInteger, ForeignKey("customers.customer_key"), nullable=False
     )
 
     payment_type: Mapped[str] = mapped_column(
@@ -170,8 +169,16 @@ class FactPayments(Base):
 
 
 
-class FactReviews(Base):
-    __tablename__ = "fact_reviews"
+class Review(Base):
+    __tablename__ = "reviews"
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["order_id", "customer_key"],
+            ["orders.order_id", "orders.customer_key"],
+            name="fk_reviews_order_customer"
+        ),
+    )
 
     review_key: Mapped[int] = mapped_column(
         BigInteger, primary_key=True, autoincrement=True
@@ -182,19 +189,21 @@ class FactReviews(Base):
     )
 
     order_id: Mapped[str] = mapped_column(
-        CHAR(32), nullable=False
+        CHAR(32),
+        ForeignKey("orders.order_id"),
+        nullable=False
     )
 
     customer_key: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("dim_customers.customer_key"), nullable=False
+        BigInteger, ForeignKey("customers.customer_key"), nullable=False
     )
 
-    review_date_key: Mapped[int] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=False
+    review_date: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False
     )
 
-    answer_date_key: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=True
+    answer_date: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
     )
 
     review_score: Mapped[int] = mapped_column(
@@ -211,8 +220,8 @@ class FactReviews(Base):
 
 
 
-class FactSellerAcquisition(Base):
-    __tablename__ = "fact_seller_acquisition"
+class SellerAcquisition(Base):
+    __tablename__ = "seller_acquisitions"
 
     __table_args__ = (
         UniqueConstraint(
@@ -226,19 +235,21 @@ class FactSellerAcquisition(Base):
     )
 
     lead_key: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("dim_leads.lead_key"), nullable=False
+        BigInteger,
+        ForeignKey("leads.lead_key"),
+        nullable=False
     )
 
     seller_key: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("dim_sellers.seller_key"), nullable=True
+        BigInteger, ForeignKey("sellers.seller_key"), nullable=True
     )
 
-    first_contact_date_key: Mapped[int] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=False
+    first_contact_date: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False
     )
 
-    won_date_key: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("dim_date.date_key"), nullable=True
+    won_date: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
     )
 
     is_converted: Mapped[bool] = mapped_column(

@@ -7,18 +7,18 @@ from Config.Database import engine
 from ETL.Extract import extract_all
 
 from ETL.Transform_facts import (
-    transform_fact_orders,
-    transform_fact_order_items,
-    transform_fact_payments,
-    transform_fact_reviews,
-    transform_fact_seller_acquisition)
+    transform_orders,
+    transform_order_items,
+    transform_payments,
+    transform_reviews,
+    transform_seller_acquisitions)
 
 from Models.Facts import (
-    FactOrders,
-    FactOrderItems,
-    FactPayments,
-    FactReviews,
-    FactSellerAcquisition)
+    Order,
+    OrderItem,
+    Payment,
+    Review,
+    SellerAcquisition)
 
 
 def load_dimension_lookups():
@@ -26,20 +26,19 @@ def load_dimension_lookups():
     with engine.connect() as connection:
 
         customers = pd.read_sql_query(
-            text("SELECT customer_key, customer_unique_id FROM dim_customers"),
+            text("SELECT customer_key, customer_unique_id FROM customers"),
             connection
         )
 
         products = pd.read_sql_query(
-            text("SELECT product_key, product_id FROM dim_products"),
+            text("SELECT product_key, product_id FROM products"),
             connection
         )
 
         sellers = pd.read_sql_query(
             text("""
-                SELECT seller_key, seller_id, seller_zip_code_prefix,
-                       seller_city, seller_state
-                FROM dim_sellers
+                SELECT seller_key, seller_id
+                FROM sellers
             """),
             connection
         )
@@ -47,31 +46,34 @@ def load_dimension_lookups():
         geography = pd.read_sql_query(
             text("""
                 SELECT geography_key, zip_code_prefix, city, state
-                FROM dim_geography
+                FROM geographies
             """),
             connection
         )
 
-        dates = pd.read_sql_query(
-            text("SELECT date_key, full_date FROM dim_date"),
-            connection
-        )
-
         leads = pd.read_sql_query(
-            text("SELECT lead_key, mql_id FROM dim_leads"),
+            text("SELECT lead_key, mql_id FROM leads"),
             connection
         )
-
-    dates["full_date"] = pd.to_datetime(dates["full_date"]).dt.normalize()
 
     return {
         "customers": customers,
         "products": products,
         "sellers": sellers,
-        "geography": geography,
-        "dates": dates,
+        "geographies": geography,
         "leads": leads
     }
+
+
+def load_orders_lookup():
+
+    with engine.connect() as connection:
+        orders = pd.read_sql_query(
+            text("SELECT order_id, customer_key FROM orders"),
+            connection
+        )
+
+    return orders
 
 
 def load_dataframe(df, model, refresh=False, batch_size=1000):
@@ -112,40 +114,40 @@ def load_dataframe(df, model, refresh=False, batch_size=1000):
     print(f"Loaded {len(records)} rows into {table.name}")
 
 
-def load_fact_orders(data, dimensions):
+def load_orders(data, dimensions):
 
-    df = transform_fact_orders(data, dimensions)
+    df = transform_orders(data, dimensions)
 
-    load_dataframe(df, FactOrders)
-
-
-
-def load_fact_order_items(data, dimensions):
-
-    df = transform_fact_order_items(data, dimensions)
-
-    load_dataframe(df, FactOrderItems)
+    load_dataframe(df, Order)
 
 
-def load_fact_payments(data, dimensions):
 
-    df = transform_fact_payments(data, dimensions)
+def load_order_items(data, dimensions):
 
-    load_dataframe(df, FactPayments)
+    df = transform_order_items(data, dimensions)
 
-
-def load_fact_reviews(data, dimensions):
-
-    df = transform_fact_reviews(data, dimensions)
-
-    load_dataframe(df, FactReviews, refresh=True)
+    load_dataframe(df, OrderItem)
 
 
-def load_fact_seller_acquisition(data, dimensions):
+def load_payments(data, dimensions):
 
-    df = transform_fact_seller_acquisition(data, dimensions)
+    df = transform_payments(data, dimensions)
 
-    load_dataframe(df, FactSellerAcquisition)
+    load_dataframe(df, Payment)
+
+
+def load_reviews(data, dimensions):
+
+    df = transform_reviews(data, dimensions)
+
+    load_dataframe(df, Review, refresh=True)
+
+
+def load_seller_acquisitions(data, dimensions):
+
+    df = transform_seller_acquisitions(data, dimensions)
+
+    load_dataframe(df, SellerAcquisition)
 
 
 def load_all_facts():
@@ -154,14 +156,16 @@ def load_all_facts():
 
     dimensions = load_dimension_lookups()
 
-    load_fact_orders(data, dimensions)
-    load_fact_order_items(data, dimensions)
-    load_fact_payments(data, dimensions)
-    load_fact_reviews(data, dimensions)
-    load_fact_seller_acquisition(data, dimensions)
+    load_orders(data, dimensions)
+    load_order_items(data, dimensions)
+
+    dimensions["orders"] = load_orders_lookup()
+
+    load_payments(data, dimensions)
+    load_reviews(data, dimensions)
+    load_seller_acquisitions(data, dimensions)
 
     print("All facts loaded successfully.")
-
 
 
 if __name__ == "__main__":

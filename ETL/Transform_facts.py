@@ -2,8 +2,14 @@
 import pandas as pd
 from decimal import Decimal
 
+from ETL.Transform_dimensions import (
+    normalize_zip_code,
+    normalize_city,
+    normalize_state
+)
 
-def transform_fact_order_items(data, dimensions):
+
+def transform_order_items(data, dimensions):
 
     df = data["order_items"].copy()
 
@@ -11,20 +17,7 @@ def transform_fact_order_items(data, dimensions):
 
     df = df.merge(dimensions["sellers"], on="seller_id", how="left", validate="many_to_one")
 
-    # df = df.merge(dimensions["geography"],
-    #     on=[
-    #         "seller_zip_code_prefix","seller_city","seller_state"],
-    #     how="left", validate="many_to_one")
-
-    date_mapping = dimensions["dates"].set_index("full_date")["date_key"]
-
-    date_columns = {
-        "shipping_limit_date_key": "shipping_limit_date"
-    }
-
-    for key_column, source_column in date_columns.items():
-        dates = pd.to_datetime(df[source_column],errors="coerce").dt.normalize()
-        df[key_column] = dates.map(date_mapping).astype("Int64")
+    df["shipping_limit_date"] = pd.to_datetime(df["shipping_limit_date"], errors="coerce")
 
     df["price"] = df["price"].map(
         lambda value: Decimal(str(value)).quantize(Decimal("0.01")))
@@ -38,7 +31,7 @@ def transform_fact_order_items(data, dimensions):
             "order_item_id",
             "product_key",
             "seller_key",
-            "shipping_limit_date_key",
+            "shipping_limit_date",
             "price",
             "freight_value"]].copy()
 
@@ -46,11 +39,13 @@ def transform_fact_order_items(data, dimensions):
         raise ValueError("Fact row count does not match source order items.")
     if result.duplicated(["order_id", "order_item_id"]).any():
         raise ValueError("Duplicate order item records found.")
+    if result[["product_key", "seller_key"]].isna().any().any():
+        raise ValueError("Missing required dimension keys found.")
     return result
 
 
 
-def transform_fact_orders(data, dimensions):
+def transform_orders(data, dimensions):
 
     orders = data["orders"].copy()
     customers = data["customers"][
@@ -76,19 +71,17 @@ def transform_fact_orders(data, dimensions):
         how="left",
         validate="many_to_one"
     )
-    df["customer_zip_code_prefix"] = (
-    df["customer_zip_code_prefix"]
-    .astype("string")
-    .str.zfill(5)
+
+    df["customer_zip_code_prefix"] = normalize_zip_code(
+        df["customer_zip_code_prefix"]
     )
 
-    dimensions["geography"]["zip_code_prefix"] = (
-        dimensions["geography"]["zip_code_prefix"]
-        .astype("string")
-        .str.zfill(5)
-    )
+    df["customer_city"] = normalize_city(df["customer_city"]).fillna("")
+
+    df["customer_state"] = normalize_state(df["customer_state"])
+
     df = df.merge(
-        dimensions["geography"],
+        dimensions["geographies"],
         left_on=[
             "customer_zip_code_prefix",
             "customer_city",
@@ -103,23 +96,19 @@ def transform_fact_orders(data, dimensions):
         validate="many_to_one"
     )
 
-    date_mapping = dimensions["dates"].set_index("full_date")["date_key"]
-
     date_columns = {
-        "purchase_date_key": "order_purchase_timestamp",
-        "approved_date_key": "order_approved_at",
-        "carrier_date_key": "order_delivered_carrier_date",
-        "delivered_date_key": "order_delivered_customer_date",
-        "estimated_delivery_date_key": "order_estimated_delivery_date"
+        "purchase_date": "order_purchase_timestamp",
+        "approved_date": "order_approved_at",
+        "carrier_date": "order_delivered_carrier_date",
+        "delivered_date": "order_delivered_customer_date",
+        "estimated_delivery_date": "order_estimated_delivery_date"
     }
 
-    for key_column, source_column in date_columns.items():
-        dates = pd.to_datetime(
+    for target_column, source_column in date_columns.items():
+        df[target_column] = pd.to_datetime(
             df[source_column],
             errors="coerce"
-        ).dt.normalize()
-
-        df[key_column] = dates.map(date_mapping).astype("Int64")
+        )
 
     result = df[
         [
@@ -127,11 +116,11 @@ def transform_fact_orders(data, dimensions):
             "customer_id",
             "customer_key",
             "geography_key",
-            "purchase_date_key",
-            "approved_date_key",
-            "carrier_date_key",
-            "delivered_date_key",
-            "estimated_delivery_date_key",
+            "purchase_date",
+            "approved_date",
+            "carrier_date",
+            "delivered_date",
+            "estimated_delivery_date",
             "order_status"
         ]
     ].copy()
@@ -146,7 +135,7 @@ def transform_fact_orders(data, dimensions):
     if result["order_id"].duplicated().any():
         raise ValueError("Duplicate order records found.")
 
-    if result[["customer_key", "purchase_date_key"]].isna().any().any():
+    if result[["customer_key", "purchase_date"]].isna().any().any():
         raise ValueError("Missing required dimension keys found.")
 
     return result
@@ -154,24 +143,16 @@ def transform_fact_orders(data, dimensions):
 
 
 
-def transform_fact_payments(data, dimensions):
+def transform_payments(data, dimensions):
 
     payments = data["payments"].copy()
 
-    orders = data["orders"][["order_id", "customer_id", "order_purchase_timestamp"]].copy()
-
-    customers = data["customers"][["customer_id", "customer_unique_id"]].copy()
-
-    df = payments.merge(orders, on="order_id", how="left", validate="many_to_one")
-
-    df = df.merge(customers, on="customer_id", how="left", validate="many_to_one")
-
-    df = df.merge(dimensions["customers"], on="customer_unique_id", how="left", validate="many_to_one")
-
-    date_mapping = dimensions["dates"].set_index("full_date")["date_key"]
-
-    dates = pd.to_datetime(df["order_purchase_timestamp"], errors="coerce").dt.normalize()
-    df["purchase_date_key"] = dates.map(date_mapping).astype("Int64")
+    df = payments.merge(
+        dimensions["orders"],
+        on="order_id",
+        how="left",
+        validate="many_to_one"
+    )
 
     df["payment_value"] = df["payment_value"].map(
         lambda value: Decimal(str(value)).quantize(Decimal("0.01"))
@@ -182,7 +163,6 @@ def transform_fact_payments(data, dimensions):
             "order_id",
             "payment_sequential",
             "customer_key",
-            "purchase_date_key",
             "payment_type",
             "payment_installments",
             "payment_value"
@@ -192,39 +172,41 @@ def transform_fact_payments(data, dimensions):
     if len(result) != len(payments):
         raise ValueError("Fact row count does not match source payments.")
 
+    if result["customer_key"].isna().any():
+        raise ValueError("Missing customer keys found in payments.")
+
     return result
 
 
 
-def transform_fact_reviews(data, dimensions):
+def transform_reviews(data, dimensions):
 
     reviews = data["reviews"].copy()
 
-    orders = data["orders"][["order_id", "customer_id"]].copy()
+    df = reviews.merge(
+        dimensions["orders"],
+        on="order_id",
+        how="left",
+        validate="many_to_one"
+    )
 
-    customers = data["customers"][["customer_id", "customer_unique_id"]].copy()
+    df["review_date"] = pd.to_datetime(
+        df["review_creation_date"],
+        errors="coerce"
+    )
 
-    df = reviews.merge(orders, on="order_id", how="left", validate="many_to_one")
-
-    df = df.merge(customers, on="customer_id", how="left", validate="many_to_one")
-
-    df = df.merge(dimensions["customers"], on="customer_unique_id", how="left", validate="many_to_one")
-
-    date_mapping = dimensions["dates"].set_index("full_date")["date_key"]
-
-    creation_dates = pd.to_datetime(df["review_creation_date"], errors="coerce").dt.normalize()
-    answer_dates = pd.to_datetime(df["review_answer_timestamp"], errors="coerce").dt.normalize()
-
-    df["review_date_key"] = creation_dates.map(date_mapping).astype("Int64")
-    df["answer_date_key"] = answer_dates.map(date_mapping).astype("Int64")
+    df["answer_date"] = pd.to_datetime(
+        df["review_answer_timestamp"],
+        errors="coerce"
+    )
 
     result = df[
         [
             "review_id",
             "order_id",
             "customer_key",
-            "review_date_key",
-            "answer_date_key",
+            "review_date",
+            "answer_date",
             "review_score",
             "review_comment_title",
             "review_comment_message"
@@ -234,11 +216,14 @@ def transform_fact_reviews(data, dimensions):
     if len(result) != len(reviews):
         raise ValueError("Fact row count does not match source reviews.")
 
+    if result[["customer_key", "review_date"]].isna().any().any():
+        raise ValueError("Missing customer keys or review dates found.")
+
     return result
 
 
 
-def transform_fact_seller_acquisition(data, dimensions):
+def transform_seller_acquisitions(data, dimensions):
 
     leads = data["marketing_leads"].copy()
 
@@ -252,13 +237,15 @@ def transform_fact_seller_acquisition(data, dimensions):
 
     df = df.merge(dimensions["sellers"],on="seller_id",how="left",validate="many_to_one")
 
-    date_mapping = dimensions["dates"].set_index("full_date")["date_key"]
+    df["first_contact_date"] = pd.to_datetime(
+        df["first_contact_date"],
+        errors="coerce"
+    )
 
-    first_contact_dates = pd.to_datetime(df["first_contact_date"], errors="coerce").dt.normalize()
-    won_dates = pd.to_datetime(df["won_date"], errors="coerce").dt.normalize()
-
-    df["first_contact_date_key"] = first_contact_dates.map(date_mapping).astype("Int64")
-    df["won_date_key"] = won_dates.map(date_mapping).astype("Int64")
+    df["won_date"] = pd.to_datetime(
+        df["won_date"],
+        errors="coerce"
+    )
 
     df["is_converted"] = df["seller_id"].notna()
 
@@ -266,8 +253,8 @@ def transform_fact_seller_acquisition(data, dimensions):
         [
             "lead_key",
             "seller_key",
-            "first_contact_date_key",
-            "won_date_key",
+            "first_contact_date",
+            "won_date",
             "is_converted",
             "sdr_id",
             "sr_id"
@@ -275,5 +262,8 @@ def transform_fact_seller_acquisition(data, dimensions):
 
     if len(result) != len(leads):
         raise ValueError("Fact row count does not match source marketing leads.")
+
+    if result[["lead_key", "first_contact_date"]].isna().any().any():
+        raise ValueError("Missing required lead keys or dates found.")
 
     return result
