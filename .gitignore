@@ -1,4 +1,5 @@
-
+/App
+/EDA
 .env
 .env.*
 !.env.example
@@ -9,3 +10,4 @@
 /vendor/
 .idea/
 .vscode/
+/test/
