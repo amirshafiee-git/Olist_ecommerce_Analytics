@@ -1,18 +1,17 @@
 from Models.Base import Base
 
 from sqlalchemy import (
-    BigInteger, Integer, Float, SmallInteger , DECIMAL,
-    String, Text, CHAR,
+    BigInteger, Integer, Float, DECIMAL,
+    String, CHAR,
     Boolean,
-    Date, UniqueConstraint
+    UniqueConstraint, ForeignKey
 )
 
 from sqlalchemy.orm import Mapped , mapped_column
-from datetime import date
 from decimal import Decimal
 
-class DimCustomers(Base):
-    __tablename__ = "dim_customers"
+class Customer(Base):
+    __tablename__ = "customers"
 
     customer_key : Mapped[int] = mapped_column(
         BigInteger , primary_key= True , autoincrement=True
@@ -21,7 +20,7 @@ class DimCustomers(Base):
     customer_unique_id : Mapped[str] = mapped_column(
         CHAR(32) , nullable= False , unique= True
     )
-    
+
     customer_zip_code_prefix: Mapped[str | None] = mapped_column(
         CHAR(5), nullable=True
     )
@@ -33,8 +32,10 @@ class DimCustomers(Base):
     customer_state: Mapped[str | None] = mapped_column(
         CHAR(2), nullable=True
     )
-class DimProducts(Base):
-    __tablename__ = "dim_products"
+
+
+class Product(Base):
+    __tablename__ = "products"
 
     product_key : Mapped[int] = mapped_column(
         BigInteger, primary_key= True , autoincrement= True
@@ -61,35 +62,9 @@ class DimProducts(Base):
     product_height_cm: Mapped[int | None] = mapped_column(Integer)
     product_width_cm: Mapped[int | None] = mapped_column(Integer)
 
-class DimSellers(Base) :
-    __tablename__ = "dim_sellers"
 
-    seller_key: Mapped[int] = mapped_column(
-        BigInteger , nullable= False , autoincrement= True , primary_key= True
-    )
-
-    seller_id : Mapped[str] = mapped_column(
-        CHAR(32) , nullable= False , unique= True
-    )
-    
-    seller_zip_code_prefix : Mapped[str | None] = mapped_column(
-        String(10) , nullable= True
-    )
-
-    seller_city: Mapped[str | None] = mapped_column(
-        String(100),
-        nullable=True
-    )
-
-    seller_state: Mapped[str | None] = mapped_column(
-        CHAR(2),
-        nullable=True
-    )
-
-
-
-class DimGeography(Base):
-    __tablename__ = "dim_geography"
+class Geography(Base):
+    __tablename__ = "geographies"
 
     __table_args__ = (
         UniqueConstraint(
@@ -109,7 +84,7 @@ class DimGeography(Base):
     )
 
     city: Mapped[str | None] = mapped_column(
-        String(100), nullable=True
+        String(100, collation="utf8mb4_bin"), nullable=True
     )
 
     state: Mapped[str | None] = mapped_column(
@@ -119,50 +94,28 @@ class DimGeography(Base):
     latitude: Mapped[float | None] = mapped_column(Float)
 
     longitude: Mapped[float | None] = mapped_column(Float)
-    
-    
-class DimDate(Base) :
-    __tablename__ = "dim_date"
 
-    date_key : Mapped[int] = mapped_column(
-        Integer , primary_key= True
+
+class Seller(Base) :
+    __tablename__ = "sellers"
+
+    seller_key: Mapped[int] = mapped_column(
+        BigInteger , nullable= False , autoincrement= True , primary_key= True
     )
 
-    full_date : Mapped[date] = mapped_column(
-        Date , nullable= False , unique= True
+    seller_id : Mapped[str] = mapped_column(
+        CHAR(32) , nullable= False , unique= True
     )
 
-    day : Mapped[int] = mapped_column(
-        SmallInteger , nullable= False
-    )
-
-    month: Mapped[int] = mapped_column(
-        SmallInteger, nullable=False
-    )
-
-    month_name: Mapped[str] = mapped_column(
-        String(20), nullable=False
-    )
-
-    quarter: Mapped[int] = mapped_column(
-        SmallInteger, nullable=False
-    )
-
-    year: Mapped[int] = mapped_column(
-        SmallInteger, nullable=False
-    )
-
-    day_of_week: Mapped[int] = mapped_column(
-        SmallInteger, nullable=False
-    )
-
-    is_weekend: Mapped[bool] = mapped_column(
-        Boolean, nullable=False
+    geography_key : Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("geographies.geography_key"),
+        nullable=True
     )
 
 
-class DimLeads(Base) :
-    __tablename__ = "dim_leads"
+class Lead(Base) :
+    __tablename__ = "leads"
 
     lead_key: Mapped[int] = mapped_column(
         BigInteger , primary_key= True , autoincrement= True
