@@ -207,6 +207,10 @@ BI/results/ml_results.csv
 
 ![Sentiment confusion matrix](BI/images/sentiment_confusion_matrix.png)
 
+### کلمات مرتبط با نظرات ناراضی
+
+![Sentiment word cloud](BI/images/sentiment_wordcloud.png)
+
 ### امتیاز نظر در برابر تأخیر تحویل
 
 ![Delivery delay curve](BI/images/delay_curve.png)
