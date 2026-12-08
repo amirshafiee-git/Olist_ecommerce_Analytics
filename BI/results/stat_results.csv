@@ -1,6 +1,6 @@
 ﻿Page,Section,Item,Metric,Value,PValue,PValueText,Effect,EffectValue,CI_Low,CI_High,Conclusion,Detail,TextValue
-Statistical Insights,Voucher,Voucher vs No Voucher,Welch t,-10.269593820498937,1.879360576843762e-24,< 0.0001,Cohen's d,-0.13543499791388303,-33.6491,-22.7869,Reject H0,Mean difference -28.302809751684066,
-Statistical Insights,Distance,Distance vs Freight,Pearson r,0.39717066427117237,0.0,< 0.0001,,,,,Reject H0,"Sample 93,646",
+Statistical Insights,Voucher,Voucher vs No Voucher,Welch t,-10.269593820498937,1.0,1.0000,Cohen's d,-0.13543499791388303,-33.6491,-22.7869,Fail to reject H0,Mean difference -28.302809751684066,
+Statistical Insights,Distance,Distance vs Freight,Pearson r,0.3971706642711723,0.0,< 0.0001,,,,,Reject H0,"Sample 93,646",
 Statistical Insights,Distance,Distance vs Freight,Spearman rho,0.6484172769295466,0.0,< 0.0001,,,0.644,0.6528,Reject H0,"Sample 93,646",
 Statistical Insights,Distance,Simple OLS,R-squared,0.155,,,,,,,,,
 Statistical Insights,Distance,Multiple OLS,R-squared,0.557,,,,,,,,,

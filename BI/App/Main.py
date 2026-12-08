@@ -1,8 +1,8 @@
-import importlib.util
 import sys
 from pathlib import Path
 
 import pandas as pd
+from plotly import express as px
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -11,11 +11,14 @@ sys.path.insert(0, str(ROOT / "Database Design"))
 from dash import Dash, dcc, html, Input, Output
 from ETL.Extract import extract_all
 
-univariate_path = ROOT / "Statistical Analysis" / "Univariate.py"
-univariate_spec = importlib.util.spec_from_file_location("univariate", univariate_path)
-univariate_module = importlib.util.module_from_spec(univariate_spec)
-univariate_spec.loader.exec_module(univariate_module)
-numerical_plots = univariate_module.numerical_plots
+
+def numerical_plots(data, column):
+    return px.histogram(
+        data,
+        x=column,
+        nbins=40,
+        title=f"Distribution of {column}",
+    )
 
 
 data = extract_all()

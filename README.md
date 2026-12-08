@@ -36,8 +36,7 @@ FINAL PROJECT/
 │   └── __init__.py
 ├── Statistical Analysis/
 │   ├── Financial_Statistical_Analysis.ipynb
-│   ├── Hypothesis_Tests.ipynb
-│   └── Univariate.py
+│   └── Hypothesis_Tests.ipynb
 ├── ML/
 │   └── ml_models.ipynb
 ├── BI/
@@ -167,7 +166,7 @@ BI/results/ml_results.csv
 
 | موضوع | نتیجه |
 |---|---|
-| ووچر و درآمد | میانگین ۱۰۹.۸۲ در برابر ۱۳۸.۱۲؛ **−۲۰.۵٪**؛ p دوطرفه **۱.۸۸e−24**؛ Cohen's d = **−۰.۱۳۵** |
+| ووچر و درآمد | میانگین ۱۰۹.۸۲ در برابر ۱۳۸.۱۲؛ حدود **−۲۰.۵٪**؛ آزمون همکار شواهدی برای افزایش درآمد نشان نداد |
 | فاصله و کرایه | Pearson = **۰.۳۹۷**؛ Spearman = **۰.۶۴۸** |
 | رگرسیون کرایه | R² ساده = **۰.۱۵۵**؛ R² چندمتغیره = **۰.۵۵۷** |
 | نوع پرداخت | Kruskal-Wallis H = **۹۲۷**؛ p < 0.001؛ eta² = **۰.۰۰۹۶** (اثر ناچیز) |
