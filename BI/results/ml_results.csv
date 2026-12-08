@@ -1,0 +1,130 @@
+﻿Page,Section,Item,Metric,Value,PValue,PValueText,Effect,EffectValue,CI_Low,CI_High,Conclusion,Detail,TextValue
+ML Insights,Segment,Inactive Low Spenders,Customers,42110.0,,,,,,,,,
+ML Insights,Segment,Inactive Low Spenders,Recency,288.61,,,,,,,,,
+ML Insights,Segment,Inactive Low Spenders,Frequency,1.0,,,,,,,,,
+ML Insights,Segment,Inactive Low Spenders,Monetary,68.15,,,,,,,,,
+ML Insights,Segment,Inactive Low Spenders,Percentage,45.11,,,,,,,,,
+ML Insights,Segment,Recent Customers,Customers,16311.0,,,,,,,,,
+ML Insights,Segment,Recent Customers,Recency,43.19,,,,,,,,,
+ML Insights,Segment,Recent Customers,Frequency,1.0,,,,,,,,,
+ML Insights,Segment,Recent Customers,Monetary,133.88,,,,,,,,,
+ML Insights,Segment,Recent Customers,Percentage,17.47,,,,,,,,,
+ML Insights,Segment,Repeat Customers,Customers,2801.0,,,,,,,,,
+ML Insights,Segment,Repeat Customers,Recency,220.81,,,,,,,,,
+ML Insights,Segment,Repeat Customers,Frequency,2.11,,,,,,,,,
+ML Insights,Segment,Repeat Customers,Monetary,308.59,,,,,,,,,
+ML Insights,Segment,Repeat Customers,Percentage,3.0,,,,,,,,,
+ML Insights,Segment,Inactive High Spenders,Customers,32135.0,,,,,,,,,
+ML Insights,Segment,Inactive High Spenders,Recency,273.44,,,,,,,,,
+ML Insights,Segment,Inactive High Spenders,Frequency,1.0,,,,,,,,,
+ML Insights,Segment,Inactive High Spenders,Monetary,295.77,,,,,,,,,
+ML Insights,Segment,Inactive High Spenders,Percentage,34.42,,,,,,,,,
+ML Insights,Summary,Customers,Total,93357.0,,,,,,,,,
+ML Insights,Cluster Model,Baseline (K=2),Silhouette,0.7067,,,,,,,,,
+ML Insights,Cluster Model,Final Model (K=4),Silhouette,0.3959,,,,,,,,,
+ML Insights,Delivery Model,Company estimate,MAE,13.35,,,,,,,,Validation,
+ML Insights,Delivery Model,Company estimate,RMSE,15.68,,,,,,,,Validation,
+ML Insights,Delivery Model,Company estimate,R2,-1.59,,,,,,,,Validation,
+ML Insights,Delivery Model,Median baseline,MAE,6.21,,,,,,,,Validation,
+ML Insights,Delivery Model,Median baseline,RMSE,10.09,,,,,,,,Validation,
+ML Insights,Delivery Model,Median baseline,R2,-0.07,,,,,,,,Validation,
+ML Insights,Delivery Model,Ridge,MAE,5.18,,,,,,,,Validation,
+ML Insights,Delivery Model,Ridge,RMSE,8.57,,,,,,,,Validation,
+ML Insights,Delivery Model,Ridge,R2,0.23,,,,,,,,Validation,
+ML Insights,Delivery Model,Random Forest,MAE,4.8,,,,,,,,Validation,
+ML Insights,Delivery Model,Random Forest,RMSE,8.11,,,,,,,,Validation,
+ML Insights,Delivery Model,Random Forest,R2,0.31,,,,,,,,Validation,
+ML Insights,Delivery Model,Company estimate,MAE,13.33,,,,,,,,Test,
+ML Insights,Delivery Model,Company estimate,RMSE,15.67,,,,,,,,Test,
+ML Insights,Delivery Model,Company estimate,R2,-1.65,,,,,,,,Test,
+ML Insights,Delivery Model,Median baseline,MAE,6.12,,,,,,,,Test,
+ML Insights,Delivery Model,Median baseline,RMSE,9.95,,,,,,,,Test,
+ML Insights,Delivery Model,Median baseline,R2,-0.07,,,,,,,,Test,
+ML Insights,Delivery Model,Random Forest,MAE,4.8,,,,,,,,Test,
+ML Insights,Delivery Model,Random Forest,RMSE,8.05,,,,,,,,Test,
+ML Insights,Delivery Model,Random Forest,R2,0.3,,,,,,,,Test,
+ML Insights,Feature Importance,same_state,Importance,0.371602,,,,,,,,,
+ML Insights,Feature Importance,estimated_days,Importance,0.157402,,,,,,,,,
+ML Insights,Feature Importance,month,Importance,0.155435,,,,,,,,,
+ML Insights,Feature Importance,total_freight,Importance,0.085174,,,,,,,,,
+ML Insights,Feature Importance,total_price,Importance,0.055579,,,,,,,,,
+ML Insights,Feature Importance,customer_state_SP,Importance,0.038364,,,,,,,,,
+ML Insights,Feature Importance,customer_state_MG,Importance,0.027672,,,,,,,,,
+ML Insights,Feature Importance,weekday,Importance,0.020675,,,,,,,,,
+ML Insights,Feature Importance,customer_state_RJ,Importance,0.010921,,,,,,,,,
+ML Insights,Feature Importance,customer_state_PR,Importance,0.010473,,,,,,,,,
+ML Insights,Sentiment,Logistic Regression,Accuracy,89.3,,,,,,,,,
+ML Insights,Sentiment,Logistic Regression,Precision,75.1,,,,,,,,,
+ML Insights,Sentiment,Logistic Regression,Recall,93.2,,,,,,,,,
+ML Insights,Sentiment,Logistic Regression,F1,83.2,,,,,,,,,
+ML Insights,Sentiment,Reviews with text,Count,37135.0,,,,,,,,,
+ML Insights,Sentiment,Reviews with text,Unhappy share,0.283,,,,,,,,,
+ML Insights,Priority,Low,Tickets,4616.0,,,,,,,,,
+ML Insights,Priority,Low,Mean score,4.6,,,,,,,,,
+ML Insights,Priority,Low,Unhappy %,2.1,,,,,,,,,
+ML Insights,Priority,Medium,Tickets,745.0,,,,,,,,,
+ML Insights,Priority,Medium,Mean score,2.8,,,,,,,,,
+ML Insights,Priority,Medium,Unhappy %,39.9,,,,,,,,,
+ML Insights,Priority,High,Tickets,2066.0,,,,,,,,,
+ML Insights,Priority,High,Mean score,1.6,,,,,,,,,
+ML Insights,Priority,High,Unhappy %,82.8,,,,,,,,,
+ML Insights,Words,Rank 1,Unhappy word,,,,,,,,,,nao
+ML Insights,Words,Rank 1,Happy word,,,,,,,,,,recomendo
+ML Insights,Words,Rank 2,Unhappy word,,,,,,,,,,nao recomendo
+ML Insights,Words,Rank 2,Happy word,,,,,,,,,,excelente
+ML Insights,Words,Rank 3,Unhappy word,,,,,,,,,,pessima
+ML Insights,Words,Rank 3,Happy word,,,,,,,,,,otimo
+ML Insights,Words,Rank 4,Unhappy word,,,,,,,,,,comprei
+ML Insights,Words,Rank 4,Happy word,,,,,,,,,,rapida
+ML Insights,Words,Rank 5,Unhappy word,,,,,,,,,,pessimo
+ML Insights,Words,Rank 5,Happy word,,,,,,,,,,otima
+ML Insights,Words,Rank 6,Unhappy word,,,,,,,,,,nem
+ML Insights,Words,Rank 6,Happy word,,,,,,,,,,parabens
+ML Insights,Words,Rank 7,Unhappy word,,,,,,,,,,nao gostei
+ML Insights,Words,Rank 7,Happy word,,,,,,,,,,bom
+ML Insights,Words,Rank 8,Unhappy word,,,,,,,,,,ruim
+ML Insights,Words,Rank 8,Happy word,,,,,,,,,,perfeito
+ML Insights,Words,Rank 9,Unhappy word,,,,,,,,,,quero
+ML Insights,Words,Rank 9,Happy word,,,,,,,,,,adorei
+ML Insights,Words,Rank 10,Unhappy word,,,,,,,,,,quebrado
+ML Insights,Words,Rank 10,Happy word,,,,,,,,,,lindo
+ML Insights,Words,Rank 11,Unhappy word,,,,,,,,,,nao recebi
+ML Insights,Words,Rank 11,Happy word,,,,,,,,,,tudo
+ML Insights,Words,Rank 12,Unhappy word,,,,,,,,,,horrivel
+ML Insights,Words,Rank 12,Happy word,,,,,,,,,,antes
+ML Insights,Words,Rank 13,Unhappy word,,,,,,,,,,diferente
+ML Insights,Words,Rank 13,Happy word,,,,,,,,,,rapido
+ML Insights,Words,Rank 14,Unhappy word,,,,,,,,,,demora
+ML Insights,Words,Rank 14,Happy word,,,,,,,,,,amei
+ML Insights,Words,Rank 15,Unhappy word,,,,,,,,,,nao chegou
+ML Insights,Words,Rank 15,Happy word,,,,,,,,,,satisfeito
+ML Insights,Predictions,42089.0,Company estimate,22.0,,,,,,,,,
+ML Insights,Predictions,42089.0,Predicted days,9.7,,,,,,,,,
+ML Insights,Predictions,42089.0,Actual days,9.0,,,,,,,,,
+ML Insights,Predictions,63762.0,Company estimate,14.0,,,,,,,,,
+ML Insights,Predictions,63762.0,Predicted days,6.4,,,,,,,,,
+ML Insights,Predictions,63762.0,Actual days,2.0,,,,,,,,,
+ML Insights,Predictions,13301.0,Company estimate,25.0,,,,,,,,,
+ML Insights,Predictions,13301.0,Predicted days,11.8,,,,,,,,,
+ML Insights,Predictions,13301.0,Actual days,16.0,,,,,,,,,
+ML Insights,Predictions,2962.0,Company estimate,14.0,,,,,,,,,
+ML Insights,Predictions,2962.0,Predicted days,7.9,,,,,,,,,
+ML Insights,Predictions,2962.0,Actual days,6.0,,,,,,,,,
+ML Insights,Predictions,6989.0,Company estimate,11.0,,,,,,,,,
+ML Insights,Predictions,6989.0,Predicted days,6.4,,,,,,,,,
+ML Insights,Predictions,6989.0,Actual days,9.0,,,,,,,,,
+ML Insights,Predictions,21365.0,Company estimate,29.0,,,,,,,,,
+ML Insights,Predictions,21365.0,Predicted days,14.6,,,,,,,,,
+ML Insights,Predictions,21365.0,Actual days,16.0,,,,,,,,,
+ML Insights,Predictions,65463.0,Company estimate,27.0,,,,,,,,,
+ML Insights,Predictions,65463.0,Predicted days,11.7,,,,,,,,,
+ML Insights,Predictions,65463.0,Actual days,41.0,,,,,,,,,
+ML Insights,Predictions,10628.0,Company estimate,20.0,,,,,,,,,
+ML Insights,Predictions,10628.0,Predicted days,12.2,,,,,,,,,
+ML Insights,Predictions,10628.0,Actual days,12.0,,,,,,,,,
+ML Insights,Predictions,2896.0,Company estimate,5.0,,,,,,,,,
+ML Insights,Predictions,2896.0,Predicted days,3.9,,,,,,,,,
+ML Insights,Predictions,2896.0,Actual days,3.0,,,,,,,,,
+ML Insights,Predictions,45550.0,Company estimate,34.0,,,,,,,,,
+ML Insights,Predictions,45550.0,Predicted days,15.4,,,,,,,,,
+ML Insights,Predictions,45550.0,Actual days,19.0,,,,,,,,,
