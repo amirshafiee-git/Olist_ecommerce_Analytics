@@ -32,11 +32,12 @@ FINAL PROJECT/
 │   ├── create_schema.py
 │   └── ERD.md
 ├── EDA/
-│   ├── Financial_Statistical_Analysis.ipynb
-│   ├── analysis_part_1.ipynb   # نسخه‌ی قدیمی‌تر EDA
-│   └── Univariate.py
+│   ├── EDA.ipynb                # تحلیل اکتشافی مستقل
+│   └── __init__.py
 ├── Statistical Analysis/
-│   └── Hypothesis_Tests.ipynb
+│   ├── Financial_Statistical_Analysis.ipynb
+│   ├── Hypothesis_Tests.ipynb
+│   └── Univariate.py
 ├── ML/
 │   └── ml_models.ipynb
 ├── BI/
@@ -114,9 +115,11 @@ mysql -u root -p brazilian_ecommerce_dw < "Database Design/migrations/001_add_re
 ### ۴) اجرای تحلیل‌ها
 
 ```powershell
+python -m nbconvert --to notebook --execute --inplace "Statistical Analysis/Financial_Statistical_Analysis.ipynb"
 python -m nbconvert --to notebook --execute --inplace "Statistical Analysis/Hypothesis_Tests.ipynb"
 python -m nbconvert --to notebook --execute --inplace "ML/ml_models.ipynb"
-python -m nbconvert --to notebook --execute --inplace "EDA/Financial_Statistical_Analysis.ipynb"
+python -m nbconvert --to notebook --execute --inplace "EDA/EDA.ipynb"
+```
 ```
 
 ### ۵) ساخت داده‌های Power BI
@@ -140,7 +143,8 @@ BI/results/ml_results.csv
 
 | نوتبوک | مسیر | خروجی اصلی |
 |---|---|---|
-| تحلیل مالی و EDA | `EDA/Financial_Statistical_Analysis.ipynb` | کیفیت داده، فروش، پرداخت، تحویل، نظرات |
+| تحلیل اکتشافی | `EDA/EDA.ipynb` | بررسی اولیه و نمودارهای EDA |
+| تحلیل مالی و آماری | `Statistical Analysis/Financial_Statistical_Analysis.ipynb` | کیفیت داده، فروش، پرداخت، تحویل، نظرات |
 | آزمون فرضیه | `Statistical Analysis/Hypothesis_Tests.ipynb` | p-value، اندازه‌ی اثر، CI |
 | ماشین‌لرنینگ | `ML/ml_models.ipynb` | Segmentation، Sentiment، Delivery Regression |
 

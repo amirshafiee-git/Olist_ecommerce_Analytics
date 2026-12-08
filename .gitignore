@@ -11,6 +11,8 @@ __pycache__/
 *.log
 *.exe
 *.test
+*.rar
+*.zip
 
 /vendor/
 .idea/
