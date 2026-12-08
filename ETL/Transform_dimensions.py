@@ -1,5 +1,4 @@
 import pandas as pd
-from decimal import Decimal
 
 
 def normalize_zip_code(series):
@@ -299,58 +298,17 @@ def transform_leads(data):
             .str.strip()
         )
 
-    deal_string_columns = [
-        "mql_id",
-        "business_segment",
-        "lead_type",
-        "lead_behaviour_profile",
-        "average_stock",
-        "business_type"
-    ]
-
-    for column in deal_string_columns:
-        deals[column] = (
-            deals[column]
-            .astype("string")
-            .str.strip()
-        )
-
-    deals["has_company"] = (
-        deals["has_company"]
-        .astype("boolean")
-        .astype("object")
-    )
-
-    deals["has_gtin"] = (
-        deals["has_gtin"]
-        .astype("boolean")
-        .astype("object")
-    )
-
-    deals["declared_product_catalog_size"] = pd.to_numeric(
-        deals["declared_product_catalog_size"],
-        errors="coerce"
-    ).astype("Int64").astype("object")
-
-    deals["declared_monthly_revenue"] = deals[
-        "declared_monthly_revenue"
-    ].map(
-        lambda value: Decimal(str(value)) if pd.notna(value) else None
+    deals["business_segment"] = (
+        deals["business_segment"]
+        .astype("string")
+        .str.strip()
     )
 
     leads = mqls.merge(
         deals[
             [
                 "mql_id",
-                "business_segment",
-                "lead_type",
-                "lead_behaviour_profile",
-                "has_company",
-                "has_gtin",
-                "average_stock",
-                "business_type",
-                "declared_product_catalog_size",
-                "declared_monthly_revenue"
+                "business_segment"
             ]
         ],
         on="mql_id",
@@ -363,15 +321,7 @@ def transform_leads(data):
             "mql_id",
             "landing_page_id",
             "origin",
-            "business_segment",
-            "lead_type",
-            "lead_behaviour_profile",
-            "has_company",
-            "has_gtin",
-            "average_stock",
-            "business_type",
-            "declared_product_catalog_size",
-            "declared_monthly_revenue"
+            "business_segment"
         ]
     ]
 

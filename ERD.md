@@ -3,7 +3,7 @@
 دیتابیس: `brazilian_ecommerce_dw` — ۱۰ جدول، مدل ستاره‌ای با کلیدهای Surrogate، روابط Foreign Key واقعی و تاریخ‌های `DATETIME`.
 
 راهنمای نوع‌ها در نمودار (برای سازگاری با Mermaid):
-`CHAR32` = `CHAR(32)`، `CHAR5` = `CHAR(5)`، `CHAR2` = `CHAR(2)`، `VARCHAR100` = `VARCHAR(100)`، `VARCHAR50` = `VARCHAR(50)`، `VARCHAR30` = `VARCHAR(30)`، `VARCHAR255` = `VARCHAR(255)`، `DECIMAL15_2` = `DECIMAL(15,2)`، `DECIMAL10_2` = `DECIMAL(10,2)`، `TINYINT1` = `TINYINT(1)`.
+`CHAR32` = `CHAR(32)`، `CHAR5` = `CHAR(5)`، `CHAR2` = `CHAR(2)`، `VARCHAR100` = `VARCHAR(100)`، `VARCHAR50` = `VARCHAR(50)`، `VARCHAR30` = `VARCHAR(30)`، `DECIMAL10_2` = `DECIMAL(10,2)`، `TINYINT1` = `TINYINT(1)`.
 
 ```mermaid
 erDiagram
@@ -50,14 +50,6 @@ erDiagram
         CHAR32 landing_page_id "NULL"
         VARCHAR100 origin "NULL"
         VARCHAR100 business_segment "NULL"
-        VARCHAR100 lead_type "NULL"
-        VARCHAR100 lead_behaviour_profile "NULL"
-        TINYINT1 has_company "NULL"
-        TINYINT1 has_gtin "NULL"
-        VARCHAR100 average_stock "NULL"
-        VARCHAR100 business_type "NULL"
-        INT declared_product_catalog_size "NULL"
-        DECIMAL15_2 declared_monthly_revenue "NULL"
     }
 
     orders {
@@ -103,7 +95,6 @@ erDiagram
         DATETIME review_date "NOT NULL"
         DATETIME answer_date "NULL"
         SMALLINT review_score "NOT NULL"
-        VARCHAR255 review_comment_title "NULL"
         TEXT review_comment_message "NULL"
     }
 
@@ -178,3 +169,5 @@ erDiagram
 - داده مستقیماً از فایل‌های خام `Data/` خوانده می‌شود و فقط zero-pad کدپستی، یکسان‌سازی فاصله/حروف و تجمیع مختصات Geolocation انجام می‌شود.
 - جدول `dim_date` حذف شده و هیچ ستون `date_key` در دیتابیس وجود ندارد؛ همه تاریخ‌ها `DATETIME` واقعی هستند.
 - پایگاه داده هیچ ستون یا جدولی با پیشوند `dim_` یا `fact_` ندارد.
+- سیاست حذف ستون‌های کم‌ارزش (`ETL/Column_policy.py`): ستون‌های با نسبت Null بالای ۸۵٪، مقدار غالب بالای ۹۹٪ یا مقادیر تقریباً همه‌صفر حذف می‌شوند؛ مگر اینکه در لیست محافظت‌شده باشند. حذف‌شده‌ها: `leads.has_company`, `leads.has_gtin`, `leads.average_stock`, `leads.declared_product_catalog_size`, `leads.lead_behaviour_profile`, `leads.lead_type`, `leads.business_type`, `leads.declared_monthly_revenue`, `reviews.review_comment_title`.
+- ستون‌های `leads.business_segment`, `seller_acquisitions.seller_key`, `seller_acquisitions.won_date`, `seller_acquisitions.sdr_id`, `seller_acquisitions.sr_id` و `reviews.review_comment_message` با وجود Null بالا به‌خاطر ارزش تحلیلی محافظت شده‌اند.

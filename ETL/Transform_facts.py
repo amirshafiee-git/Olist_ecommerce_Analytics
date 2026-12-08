@@ -208,7 +208,6 @@ def transform_reviews(data, dimensions):
             "review_date",
             "answer_date",
             "review_score",
-            "review_comment_title",
             "review_comment_message"
         ]
     ].copy()

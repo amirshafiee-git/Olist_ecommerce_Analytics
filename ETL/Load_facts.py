@@ -5,6 +5,7 @@ from sqlalchemy.dialects.mysql import insert
 
 from Config.Database import engine
 from ETL.Extract import extract_all
+from ETL.Column_policy import validate_dataframe
 
 from ETL.Transform_facts import (
     transform_orders,
@@ -79,6 +80,8 @@ def load_orders_lookup():
 def load_dataframe(df, model, refresh=False, batch_size=1000):
 
     table = model.__table__
+
+    validate_dataframe(df, table.name)
 
     records = df.astype(object).where(pd.notna(df), None).to_dict("records")
 

@@ -210,10 +210,6 @@ class Review(Base):
         SmallInteger, nullable=False
     )
 
-    review_comment_title: Mapped[str | None] = mapped_column(
-        String(255), nullable=True
-    )
-
     review_comment_message: Mapped[str | None] = mapped_column(
         Text, nullable=True
     )

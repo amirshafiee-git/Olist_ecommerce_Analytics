@@ -14,6 +14,7 @@ from Models.Dimensions import (
 )
 
 from ETL.Extract import extract_all
+from ETL.Column_policy import validate_dataframe
 from ETL.Transform_dimensions import (
     transform_customers,
     transform_products,
@@ -25,6 +26,8 @@ from ETL.Transform_dimensions import (
 
 def load_dimension(data, table_name, model, transform_function, *transform_args):
     df = transform_function(data, *transform_args)
+
+    validate_dataframe(df, table_name)
 
     table = model.__table__
 

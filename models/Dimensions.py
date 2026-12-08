@@ -1,14 +1,12 @@
 from Models.Base import Base
 
 from sqlalchemy import (
-    BigInteger, Integer, Float, DECIMAL,
+    BigInteger, Integer, Float,
     String, CHAR,
-    Boolean,
     UniqueConstraint, ForeignKey
 )
 
 from sqlalchemy.orm import Mapped , mapped_column
-from decimal import Decimal
 
 class Customer(Base):
     __tablename__ = "customers"
@@ -137,34 +135,3 @@ class Lead(Base) :
         String(100), nullable=True
     )
 
-    lead_type: Mapped[str | None] = mapped_column(
-        String(100), nullable=True
-    )
-
-    lead_behaviour_profile: Mapped[str | None] = mapped_column(
-        String(100), nullable=True
-    )
-
-    has_company: Mapped[bool | None] = mapped_column(
-        Boolean, nullable=True
-    )
-
-    has_gtin: Mapped[bool | None] = mapped_column(
-        Boolean, nullable=True
-    )
-
-    average_stock: Mapped[str | None] = mapped_column(
-        String(100), nullable=True
-    )
-
-    business_type: Mapped[str | None] = mapped_column(
-        String(100), nullable=True
-    )
-
-    declared_product_catalog_size: Mapped[int | None] = mapped_column(
-        Integer, nullable=True
-    )
-
-    declared_monthly_revenue: Mapped[Decimal | None] = mapped_column(
-        DECIMAL(15, 2), nullable=True
-    )
