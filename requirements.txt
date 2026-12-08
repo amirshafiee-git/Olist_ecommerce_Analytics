@@ -1,0 +1,33 @@
+# ============================================================
+# Brazilian E-Commerce Analytics - Python dependencies
+# Install with:  pip install -r requirements.txt
+# Tested layout: Python 3.10+ (3.11 recommended)
+# ============================================================
+
+# --- Database layer (Config/, Models/, create_schema.py, ETL/) ---
+SQLAlchemy>=2.0,<3.0     # ORM + engine; MySQL "insert ... on duplicate key update"
+PyMySQL>=1.1             # MySQL driver (connection URL: mysql+pymysql://)
+cryptography>=42.0       # needed by PyMySQL for MySQL 8 authentication (caching_sha2_password)
+python-dotenv>=1.0       # loads DB_* variables from .env
+
+# --- Data processing (ETL/ and notebooks) ---
+pandas>=2.0
+numpy>=1.26
+
+# --- Statistics (Financial_Statistical_Analysis.ipynb, Hypothesis_Tests.ipynb) ---
+scipy>=1.11              # Shapiro, Wilcoxon, Mann-Whitney U, chi-square
+statsmodels>=0.14        # multipletests, VIF, OLS / formula API
+
+# --- Machine learning (ml_models.ipynb) ---
+scikit-learn>=1.3        # KMeans, PCA, Ridge, RandomForest, LogisticRegression, TF-IDF, pipelines
+# (pickle is part of the Python standard library - nothing to install)
+
+# --- Visualization ---
+matplotlib>=3.7
+seaborn>=0.13
+plotly>=5.18             # plotly.express / plotly.io
+nbformat>=5.9            # required by plotly to render figures inside notebooks
+
+# --- Jupyter ---
+jupyter>=1.0
+ipykernel>=6.25
